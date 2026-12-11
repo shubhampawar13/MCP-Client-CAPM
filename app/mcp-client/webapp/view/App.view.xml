@@ -1,0 +1,136 @@
+<mvc:View
+  controllerName="mcp.ai.client.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:l="sap.ui.layout"
+  xmlns="sap.m"
+  displayBlock="true"
+  height="100%">
+  <App id="app">
+    <Page id="page" title="{i18n>appTitle}" enableScrolling="false">
+      <content>
+        <IconTabBar id="tabs" headerMode="Inline" stretchContentHeight="true" applyContentPadding="false" expandable="false" headerBackgroundDesign="Solid">
+          <items>
+
+            <!-- ============================== MCP Tools Inspector ============================== -->
+            <IconTabFilter id="tabInspector" key="inspector" icon="sap-icon://inspection" text="{i18n>tabInspector}">
+              <l:Splitter id="splitter" height="100%">
+
+                <!-- Left: tool list -->
+                <VBox renderType="Bare" class="mcpInspectorPane">
+                  <layoutData><l:SplitterLayoutData size="22rem" minSize="240"/></layoutData>
+                  <OverflowToolbar>
+                    <Title text="Tools ({= ${insp>/tools}.length })" level="H2"/>
+                    <ToolbarSpacer/>
+                    <Button icon="sap-icon://refresh" tooltip="Reload tools from the MCP server" press=".onRefresh"/>
+                  </OverflowToolbar>
+                  <MessageStrip text="{insp>/status/text}" type="{insp>/status/type}" showIcon="true" class="sapUiTinyMargin"/>
+                  <ScrollContainer vertical="true" height="100%">
+                    <layoutData><FlexItemData growFactor="1" minHeight="0"/></layoutData>
+                    <List id="toolList" mode="SingleSelectMaster" selectionChange=".onSelectTool" items="{insp>/tools}"
+                      noDataText="No tools loaded">
+                      <StandardListItem
+                        title="{insp>name}"
+                        description="{insp>shortDescription}"
+                        icon="{= ${insp>allowed} ? 'sap-icon://document-text' : 'sap-icon://locked' }"
+                        info="{= ${insp>allowed} ? 'Read-only' : 'Blocked' }"
+                        infoState="{= ${insp>allowed} ? 'Success' : 'Error' }"
+                        wrapping="true"/>
+                    </List>
+                  </ScrollContainer>
+                </VBox>
+
+                <!-- Right: details, schema, invocation -->
+                <ScrollContainer vertical="true" height="100%">
+                  <VBox class="mcpInspectorDetail">
+
+                    <!-- Nothing selected: overview -->
+                    <VBox visible="{= !${insp>/selected} }">
+                      <Title text="MCP server" level="H3"/>
+                      <Text text="{insp>/url}"/>
+                      <MessageStrip class="sapUiSmallMarginTop" type="Information" showIcon="true"
+                        text="Select a tool to see its input schema and call it. Write tools (upserts) are listed but blocked: this client is read-only."/>
+                      <Panel headerText="Server instructions (sent to the LLM)" expandable="true" expanded="false" class="mcpSection">
+                        <core:HTML content="{path: 'insp>/instructions', formatter: '.preHtml'}" sanitizeContent="false"/>
+                      </Panel>
+                    </VBox>
+
+                    <!-- Tool selected -->
+                    <VBox visible="{= !!${insp>/selected} }">
+                      <Title text="{insp>/selected/name}" level="H2"/>
+                      <HBox renderType="Bare" class="mcpBadges" wrap="Wrap">
+                        <ObjectStatus text="{= ${insp>/selected/allowed} ? 'Read-only, callable' : 'Blocked' }"
+                          state="{= ${insp>/selected/allowed} ? 'Success' : 'Error' }"
+                          icon="{= ${insp>/selected/allowed} ? 'sap-icon://sys-enter-2' : 'sap-icon://locked' }"/>
+                        <ObjectStatus text="idempotent" state="Information" visible="{= !!${insp>/selected/annotations/idempotentHint} }"/>
+                        <ObjectStatus text="destructive" state="Warning" visible="{= !!${insp>/selected/annotations/destructiveHint} }"/>
+                        <ObjectStatus text="closed-world" state="None" visible="{= ${insp>/selected/annotations/openWorldHint} === false }"/>
+                      </HBox>
+                      <Text text="{insp>/selected/description}" renderWhitespace="true"/>
+                      <MessageStrip visible="{= !${insp>/selected/allowed} }" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+                        text="{insp>/selected/blockedReason}"/>
+
+                      <Table class="mcpSection" items="{insp>/selected/schemaRows}" noDataText="This tool takes no parameters">
+                        <headerToolbar><OverflowToolbar><Title text="Input schema" level="H3"/></OverflowToolbar></headerToolbar>
+                        <columns>
+                          <Column width="12rem"><Text text="Field"/></Column>
+                          <Column width="10rem"><Text text="Type"/></Column>
+                          <Column><Text text="Description"/></Column>
+                        </columns>
+                        <items>
+                          <ColumnListItem>
+                            <ObjectIdentifier title="{= ${insp>name} + (${insp>required} ? ' *' : '') }"/>
+                            <Text text="{insp>type}"/>
+                            <Text text="{insp>description}"/>
+                          </ColumnListItem>
+                        </items>
+                      </Table>
+
+                      <VBox class="mcpSection" visible="{= !!${insp>/selected/allowed} }">
+                        <Label text="Arguments (JSON object)" labelFor="argsInput"/>
+                        <TextArea id="argsInput" value="{insp>/argsText}" rows="7" width="100%" class="mcpMono"/>
+                        <HBox>
+                          <Button text="Invoke" type="Emphasized" icon="sap-icon://play" press=".onInvoke"
+                            enabled="{= !${insp>/busy} }" class="sapUiTinyMarginEnd"/>
+                          <Button text="Reset example" icon="sap-icon://reset" press=".onResetArgs"/>
+                        </HBox>
+                      </VBox>
+
+                      <Panel id="resultPanel" class="mcpSection" visible="{= !!${insp>/result} }" backgroundDesign="Transparent">
+                        <headerToolbar>
+                          <OverflowToolbar>
+                            <Title text="Result" level="H3"/>
+                            <ObjectStatus text="{insp>/result/statusText}" state="{insp>/result/state}"/>
+                            <ToolbarSpacer/>
+                            <SegmentedButton selectedKey="{insp>/resultView}">
+                              <items>
+                                <SegmentedButtonItem key="table" text="Table" enabled="{= !!${insp>/result/hasTable} }"/>
+                                <SegmentedButtonItem key="text" text="Text"/>
+                                <SegmentedButtonItem key="json" text="JSON"/>
+                              </items>
+                            </SegmentedButton>
+                          </OverflowToolbar>
+                        </headerToolbar>
+                        <VBox id="resultTableBox" visible="{= ${insp>/resultView} === 'table' }"/>
+                        <core:HTML visible="{= ${insp>/resultView} === 'text' }" sanitizeContent="false"
+                          content="{path: 'insp>/result/text', formatter: '.preHtml'}"/>
+                        <core:HTML visible="{= ${insp>/resultView} === 'json' }" sanitizeContent="false"
+                          content="{path: 'insp>/result/json', formatter: '.preHtml'}"/>
+                      </Panel>
+                    </VBox>
+                  </VBox>
+                </ScrollContainer>
+              </l:Splitter>
+            </IconTabFilter>
+
+            <!-- ============================== AI Chat ============================== -->
+            <IconTabFilter id="tabChat" key="chat" icon="sap-icon://discussion-2" text="{i18n>tabChat}">
+              <VBox id="chatHost" renderType="Bare" height="100%"/>
+            </IconTabFilter>
+
+          </items>
+        </IconTabBar>
+      </content>
+    </Page>
+  </App>
+</mvc:View>

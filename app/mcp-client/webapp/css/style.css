@@ -1,0 +1,10 @@
+/* Neutral Horizon styling for the Inspector (the chat styles itself, see chat/ChatPanel.js) */
+.mcpInspectorPane { height: 100%; }
+.mcpInspectorDetail { padding: 1rem 1.5rem 2rem; }
+.mcpInspectorDetail .sapMTitle { margin-bottom: 0.25rem; }
+.mcpSection { margin-top: 1.25rem; }
+.mcpBadges { gap: 0.75rem; margin: 0.25rem 0 0.5rem; }
+.mcpMono textarea, .mcpPre { font-family: var(--sapFontMonospaceFamily, monospace); font-size: 0.8125rem; }
+.mcpPre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sapNeutralBackground, #eff1f2);
+  border-radius: 0.5rem; padding: 0.75rem; margin: 0; max-height: 32rem; overflow: auto; }
+.mcpEnum { margin-right: 0.25rem; }

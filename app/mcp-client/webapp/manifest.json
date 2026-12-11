@@ -1,0 +1,31 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "mcp.ai.client",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": { "version": "1.0.0" },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mcpService": { "uri": "/rest/mcp/", "type": "JSON" },
+      "chatService": { "uri": "/rest/chat/", "type": "JSON" }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "rootView": { "viewName": "mcp.ai.client.view.App", "type": "XML", "id": "app" },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.ui.layout": {} }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "mcp.ai.client.i18n.i18n" } }
+    },
+    "resources": { "css": [{ "uri": "css/style.css" }] }
+  }
+}

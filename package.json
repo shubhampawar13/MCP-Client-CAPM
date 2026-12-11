@@ -1,0 +1,42 @@
+{
+  "name": "mcp-ai-client",
+  "version": "1.0.0",
+  "description": "SAP CAP app: MCP client + provider-agnostic LLM tool-calling chat for the SuccessFactors Leave MCP server (read-only).",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch --port 4005",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@sap/cds": "^10.2.2",
+    "express": "^5.3.0",
+    "openai": "^7.72.0"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^10.2.1"
+  },
+  "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "1mb"
+      }
+    },
+    "requires": {
+      "[development]": {
+        "auth": {
+          "kind": "dummy"
+        }
+      },
+      "[production]": {
+        "auth": "xsuaa"
+      }
+    }
+  }
+}
