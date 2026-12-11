@@ -101,6 +101,16 @@ ANTHROPIC_API_KEY=sk-ant-...
 CORS_ALLOWED_ORIGINS=http://localhost:4005
 ```
 
+If the MCP server is reached through a cookie-authenticated proxy, such as a SAP Business Application
+Studio port URL (`https://port4004-workspaces-ws-xxxxx.<region>.applicationstudio.cloud.sap/mcp/...`), the proxy
+answers **502** unless the request carries your workspace session cookie. Set it in `MCP_COOKIE` and it is sent
+as the `Cookie` header on every MCP request:
+```ini
+MCP_URL=https://port4004-workspaces-ws-xxxxx.eu10.applicationstudio.cloud.sap/mcp/leave-management
+MCP_COOKIE=workspaces-ws-xxxxx_WSR_SESSIONID=<value from the browser's DevTools>
+```
+The cookie expires with the BAS session; copy a fresh one when calls start failing again.
+
 ### LLM providers: use any provider
 `LLM_PROVIDERS` lists the providers shown in the chat's dropdown. For each provider `<NAME>`:
 
